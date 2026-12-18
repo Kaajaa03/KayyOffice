@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -55,6 +55,9 @@ describe('progress in the reducer', () => {
 describe('progress in the log', () => {
   const T0 = new Date(2026, 9, 30, 10, 0, 0).getTime();
   const DATE = localDate(T0);
+  // flush() prunes against the real date and would delete the fixture-dated day file: pin the clock.
+  beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(T0); });
+  afterEach(() => { vi.useRealTimers(); });
   const ev = (o: Partial<AgentEvent>): AgentEvent => ({ ...base, ts: T0, ...o });
 
   it('counts completed tasks as the maximum seen per agent and day, and lists them in the dev-log', () => {

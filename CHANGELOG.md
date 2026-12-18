@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.6 – 2026-12-19
+- **Fix:** Permission-Karten (`/permission`) verlieren die Verbindung nicht mehr nach 10 Sekunden Wartezeit; der Idle-Timeout wird nach dem Lesen des Bodys zurückgesetzt (Issue #1, Dank an @mattabate).
+- **CI:** Zwei Test-Suiten (`log`, `progress`) hingen am echten Datum und scheiterten seit dem Log-Aufräumen, sobald die Fixture-Tage älter als 30 Tage waren; die Tests setzen jetzt die Uhr fest.
+
 ## 1.3.5 – 2026-11-24
 - **Nutzungsverlauf:** Tageskosten (USD) und Sessions in `usage.json`, 30 Tage, Anzeige im Einstellungsfenster (7 Tage). Keine Prompts oder Pfade, Session-IDs nur als Hash.
 - **Fortschritt auch mit Task-Tools:** `TaskCreate`/`TaskUpdate` werden wie `TodoWrite` ausgewertet (nur gegen die Typen und Tests geprüft).

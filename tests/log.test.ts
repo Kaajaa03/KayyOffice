@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { mkdtempSync, readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +7,9 @@ import type { AgentEvent } from '../src/shared/types';
 
 const T0 = new Date(2026, 9, 29, 10, 0, 0).getTime(); // local 2026-10-29 10:00
 const DATE = '2026-10-29';
+// flush() prunes against the real date and would delete the fixture-dated day files: pin the clock.
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(T0); });
+afterEach(() => { vi.useRealTimers(); });
 const ev = (o: Partial<AgentEvent>): AgentEvent => ({ ts: T0, sessionId: 's', agentId: 'coder', event: 'PreToolUse', cwd: 'C:\\dev\\KayyOffice', tool: 'Bash', ...o });
 
 describe('EventLog', () => {
