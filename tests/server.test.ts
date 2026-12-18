@@ -123,6 +123,12 @@ describe('server /permission', () => {
     expect(res.status).toBe(401);
     expect(asked).toBe(false);
   });
+  it('keeps the connection open while a card waits longer than the body timeout', async () => {
+    const s = await startServer({ token: TOKEN, port: 48127, onEvent: () => {}, onPermission: () => new Promise((r) => setTimeout(() => r('allow'), 10_500)) });
+    closers.push(s.close);
+    const res = await signedPost(s.port, '/permission', body);
+    expect(await res.json()).toEqual({ decision: 'allow' });
+  }, 20_000);
   it('ignores unknown fields (an older mod still sends source) and passes the known ones on', async () => {
     const seen: unknown[] = [];
     const s = await startServer({ token: TOKEN, port: 48128, onEvent: () => {}, onPermission: async (p) => { seen.push(p); return 'ask'; } });
