@@ -46,7 +46,12 @@ function readBody(req: http.IncomingMessage, res: http.ServerResponse, done: (bo
     }
     chunks.push(c);
   });
-  req.on('end', () => { if (!rejected) done(Buffer.concat(chunks)); });
+  req.on('end', () => {
+    // The body is complete: drop the idle timeout, or it would still kill the socket while a
+    // /permission card waits for the person to decide.
+    req.setTimeout(0);
+    if (!rejected) done(Buffer.concat(chunks));
+  });
 }
 
 function parsePermission(raw: unknown): PermissionPayload | null {
